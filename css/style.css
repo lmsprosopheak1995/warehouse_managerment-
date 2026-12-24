@@ -10,7 +10,7 @@ button{cursor:pointer}button.main,button.on{background:var(--blue);color:var(--c
 form,.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:16px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;white-space:nowrap}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th,td{padding:7px 10px;border:1px solid var(--line);text-align:left}
 .low{color:var(--red);font-weight:700}
 #msg{min-height:1.7em;font-weight:600}
 [hidden]{display:none!important}
