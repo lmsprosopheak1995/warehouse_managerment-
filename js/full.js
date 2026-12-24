@@ -59,25 +59,25 @@ function utStyleGroups(m) {
   return [...groups.values()];
 }
 
-// តារាងស្តុក៖ មួយជួរ ក្នុងមួយ Code (មិនបាច់ផាត់ UT/Style ច្រើនដងទៀតទេ) — ចុច "មើល" ដើម្បីឃើញលម្អិត
+// តារាងស្តុក៖ មួយជួរ ក្នុងមួយ Code + UT + Style — ចុច "មើល" ដើម្បីឃើញប្រវត្តិចលនាលម្អិត
 drawStock = () => {
   const q = $('search').value.toLowerCase(), num = n => Math.round(n * 100) / 100;
   const order = m => { const i = SIZES.indexOf(m.size); return i < 0 ? SIZES.length : i; };
-  const rows = stock.filter(m => m.active || $('showHidden').checked)
-    .map(m => ({ m, groups: utStyleGroups(m) }))
-    .filter(({ m, groups }) => `${m.code} ${m.name} ${m.color ?? ''} ${m.size ?? ''} ${groups.map(g => `${g.ut ?? ''} ${g.style ?? ''}`).join(' ')}`.toLowerCase().includes(q))
-    .sort((a, b) => a.m.code.localeCompare(b.m.code) || (a.m.color ?? '').localeCompare(b.m.color ?? '') || order(a.m) - order(b.m));
+  const sorted = stock.filter(m => m.active || $('showHidden').checked)
+    .sort((a, b) => a.code.localeCompare(b.code) || (a.color ?? '').localeCompare(b.color ?? '') || order(a) - order(b));
+  const rows = sorted.flatMap(m => {
+    const groups = utStyleGroups(m);
+    return (groups.length ? groups : [{ ut: null, style: null, date: null, got: 0, used: 0 }]).map(g => ({ m, ...g }));
+  }).filter(r => `${r.m.code} ${r.m.color ?? ''} ${r.ut ?? ''} ${r.style ?? ''}`.toLowerCase().includes(q));
 
-  $('stockT').innerHTML = table(['Code','ឈ្មោះ','ប្រភេទ / Tape','ពណ៌','Size / សេរី','ទទួលចូលចុងក្រោយ','ចូល','ចែកក្រុមដេរ','នៅសល់','ខ្នាត',''],
-    rows.map(({ m, groups }) => {
-      const got = groups.reduce((s, g) => s + g.got, 0);
-      const used = groups.reduce((s, g) => s + g.used, 0);
-      const lastDate = groups.reduce((d, g) => g.date && (!d || g.date > d) ? g.date : d, null);
-      const low = Number(m.balance) <= Number(m.min_stock);
-      const cells = [m.code, m.name, m.category, m.color, m.size, lastDate ? new Date(lastDate).toLocaleString('en-GB') : '-', num(got), num(used)];
+  $('stockT').innerHTML = table(['No.','Code','UT','Style','ពណ៌','ប្រភេទ','Size / សេរី','បើកទៅក្រុមដេរ','នៅសល់','ស្ថានភាព','ទទួលចូលចុងក្រោយ',''],
+    rows.map((r, i) => {
+      const m = r.m, left = num(r.got - r.used), low = Number(m.balance) <= Number(m.min_stock);
+      const cells = [i + 1, m.code, r.ut ?? '-', r.style ?? '-', m.color, m.category, m.size, `${num(r.used)} ${m.unit}`, `${left} ${m.unit}`];
       return '<tr>' + cells.map(c => `<td>${esc(c)}</td>`).join('') +
-        `<td class="${low ? 'low' : ''}">${num(got - used)}${low ? ' (ជិតអស់)' : ''}</td><td>${esc(m.unit)}</td><td>` +
-        `<button data-view="${m.id}">មើល</button> ` +
+        `<td class="${low ? 'low' : ''}">${low ? 'ជិតអស់' : 'ធម្មតា'}</td>` +
+        `<td>${r.date ? new Date(r.date).toLocaleString('en-GB') : '-'}</td><td>` +
+        `<button data-view="${m.id}" data-ut="${esc(r.ut ?? '')}" data-style="${esc(r.style ?? '')}">មើល</button> ` +
         (role === 'viewer' ? '' : `<button data-edit="${m.id}">កែ</button> <button data-hide="${m.id}">${m.active ? 'លាក់' : 'បង្ហាញវិញ'}</button>`) + '</td></tr>';
     }).join(''));
 };
@@ -88,7 +88,7 @@ loadStock = async () => {
   const all = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db.from('movements')
-      .select('material_id, type, qty, moved_at, ut_no, style').order('id').range(from, from + 999);
+      .select('material_id, type, qty, moved_at, ut_no, style, line, receiver, remark, doc_no').order('id').range(from, from + 999);
     if (error) return say(error.message, true);
     all.push(...data);
     if (data.length < 1000) break;
