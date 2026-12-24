@@ -1,0 +1,16 @@
+:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#17233a;--line:#c9d1dc;--blue:#1f4e8c;--tape:#f2c230;--red:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111a2a;--card:#1a263b;--ink:#e8edf5;--line:#34435c;--blue:#78a9e6;--red:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.7 "Kantumruy Pro",sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:6px dashed var(--tape);background:var(--card)}
+header h1{font-size:20px;margin:0 auto 0 0}
+main{max-width:1000px;margin:auto;padding:16px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px;max-width:100%}
+button{cursor:pointer}button.main,button.on{background:var(--blue);color:var(--card);border-color:var(--blue)}
+form,.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:16px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.low{color:var(--red);font-weight:700}
+#msg{min-height:1.7em;font-weight:600}
+[hidden]{display:none!important}

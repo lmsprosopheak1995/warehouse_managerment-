@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ឃ្លាំងសម្ភារៈ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ឃ្លាំងសម្ភារៈ</h1>
+  <nav id="nav" hidden>
+    <button data-v="stock">ស្តុក</button>
+    <button data-v="move">ចូល / ចេញ</button>
+    <button data-v="report">របាយការណ៍</button>
+    <button id="logout">ចាកចេញ</button>
+  </nav>
+</header>
+<main>
+  <div id="msg" role="status"></div>
+
+  <form id="login">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="ពាក្យសម្ងាត់" required>
+    <button class="main">ចូលប្រើ</button>
+  </form>
+
+  <section id="stock" hidden>
+    <form id="addMat">
+      <input name="code" placeholder="កូដ" required>
+      <input name="name" placeholder="ឈ្មោះសម្ភារៈ" required>
+      <select name="category"><option>ក្រណាត់</option><option>អំបោះ</option><option>ឡេវ</option><option>ខ្សែរ៉ូត</option><option>ស្លាក</option><option>ថង់ / ប្រអប់</option><option>ផ្សេងៗ</option></select>
+      <input name="color" placeholder="ពណ៌">
+      <input name="size" placeholder="ទំហំ">
+      <select name="unit"><option>yard</option><option>m</option><option>pcs</option><option>roll</option><option>cone</option><option>kg</option></select>
+      <input name="min_stock" type="number" min="0" step="0.01" placeholder="ស្តុកអប្បបរមា">
+      <button class="main">បន្ថែមសម្ភារៈ</button>
+    </form>
+    <div class="bar"><input id="search" placeholder="ស្វែងរក កូដ ឈ្មោះ ពណ៌"></div>
+    <div class="wrap"><table id="stockT"></table></div>
+  </section>
+
+  <section id="move" hidden>
+    <form id="addMove">
+      <select name="type" id="type">
+        <option value="in">ទទួលចូល</option><option value="out">បើកចេញ</option>
+        <option value="return">ត្រឡប់ចូល</option><option value="adjust">កែតម្រូវ (+/-)</option>
+      </select>
+      <select name="material_id" id="mat" required></select>
+      <input name="qty" type="number" step="0.01" placeholder="ចំនួន" required>
+      <input name="supplier" placeholder="អ្នកផ្គត់ផ្គង់">
+      <input name="invoice_no" placeholder="លេខ Invoice / PO">
+      <input name="ut_no" placeholder="UT">
+      <input name="style" placeholder="Style">
+      <input name="line" placeholder="Line / ផ្នែក">
+      <input name="receiver" placeholder="អ្នកទទួល">
+      <input name="remark" placeholder="កំណត់សម្គាល់">
+      <button class="main">រក្សាទុក</button>
+    </form>
+  </section>
+
+  <section id="report" hidden>
+    <div class="bar">
+      <input type="date" id="from" aria-label="ពីថ្ងៃ">
+      <input type="date" id="to" aria-label="ដល់ថ្ងៃ">
+      <button id="show" class="main">បង្ហាញ</button>
+      <button id="csv">ទាញយក Excel (CSV)</button>
+    </div>
+    <div class="wrap"><table id="repT"></table></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="stock.js"></script>
+<script src="move.js"></script>
+<script src="report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
