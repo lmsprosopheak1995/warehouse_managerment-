@@ -30,9 +30,9 @@
     <form id="addMat">
       <input name="code" placeholder="កូដ" required>
       <input name="name" placeholder="ឈ្មោះសម្ភារៈ" required>
-      <select name="category"><option>ក្រណាត់</option><option>អំបោះ</option><option>ឡេវ</option><option>ខ្សែរ៉ូត</option><option>ស្លាក</option><option>ថង់ / ប្រអប់</option><option>ផ្សេងៗ</option></select>
+      <select name="category"><option>ក្រណាត់</option><option>អំបោះ</option><option>ឡេវ</option><option>ខ្សែរ៉ូត</option><option>ស្លាក</option><option>Tape</option><option>ថង់ / ប្រអប់</option><option>ផ្សេងៗ</option></select>
       <input name="color" placeholder="ពណ៌">
-      <input name="size" placeholder="ទំហំ">
+      <input name="size" placeholder="Size / សេរី">
       <select name="unit"><option>yard</option><option>m</option><option>pcs</option><option>roll</option><option>cone</option><option>kg</option></select>
       <input name="min_stock" type="number" min="0" step="0.01" placeholder="ស្តុកអប្បបរមា">
       <button class="main">បន្ថែមសម្ភារៈ</button>
@@ -48,16 +48,23 @@
 
   <section id="move" hidden>
     <form id="addMove">
+      <label>Date / Time <input type="datetime-local" name="moved_at" id="when" required></label>
+      <label>Code <select name="material_id" id="mat" required></select></label>
+      <label>UT <input name="ut_no" placeholder="UT"></label>
+      <label>Style <input name="style" placeholder="Style"></label>
+      <label>Color <input id="mColor" readonly></label>
+      <label>ប្រភេទសម្ភារៈ / Tape <input id="mCat" readonly></label>
+      <label>Size / សេរី <input id="mSize" readonly></label>
       <select name="type" id="type">
         <option value="in">ទទួលចូល</option><option value="out">បើកចេញ</option>
         <option value="return">ត្រឡប់ចូល</option><option value="adjust">កែតម្រូវ (+/-)</option>
       </select>
-      <select name="material_id" id="mat" required></select>
+      
       <input name="qty" type="number" step="0.01" placeholder="ចំនួន" required>
       <input name="supplier" placeholder="អ្នកផ្គត់ផ្គង់">
       <input name="invoice_no" placeholder="លេខ Invoice / PO">
-      <input name="ut_no" placeholder="UT">
-      <input name="style" placeholder="Style">
+      
+      
       <input name="line" placeholder="Line / ផ្នែក">
       <input name="receiver" placeholder="អ្នកទទួល">
       <input name="remark" placeholder="កំណត់សម្គាល់">
