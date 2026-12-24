@@ -45,31 +45,39 @@ $('addMat').onsubmit = async e => {
   say(`បានរក្សាទុក ${filled.length} Size`);
 };
 
-// តារាងស្តុក៖ មួយជួរ ក្នុងមួយ Code + UT + Style
+// ដាក់ជាក្រុមតាម UT + Style សម្រាប់មួយមុខសម្ភារៈ (ប្រើទាំងក្នុងតារាងសង្ខេប និងក្នុងផ្ទាំង "មើល")
+function utStyleGroups(m) {
+  const groups = new Map();
+  for (const v of movs.filter(v => v.material_id === m.id)) {
+    const key = JSON.stringify([v.ut_no, v.style]);
+    if (!groups.has(key)) groups.set(key, { ut: v.ut_no, style: v.style, date: null, got: 0, used: 0 });
+    const r = groups.get(key), n = Number(v.qty);
+    if (v.type === 'in' || v.type === 'adjust') r.got += n;
+    else r.used += v.type === 'out' ? n : -n;
+    if (v.type === 'in' && (!r.date || v.moved_at > r.date)) r.date = v.moved_at;
+  }
+  return [...groups.values()];
+}
+
+// តារាងស្តុក៖ មួយជួរ ក្នុងមួយ Code (មិនបាច់ផាត់ UT/Style ច្រើនដងទៀតទេ) — ចុច "មើល" ដើម្បីឃើញលម្អិត
 drawStock = () => {
   const q = $('search').value.toLowerCase(), num = n => Math.round(n * 100) / 100;
   const order = m => { const i = SIZES.indexOf(m.size); return i < 0 ? SIZES.length : i; };
-  const sorted = stock.filter(m => m.active || $('showHidden').checked)
-    .sort((a, b) => a.code.localeCompare(b.code) || (a.color ?? '').localeCompare(b.color ?? '') || order(a) - order(b));
-  const rows = sorted.flatMap(m => {
-    const groups = new Map();
-    for (const v of movs.filter(v => v.material_id === m.id)) {
-      const key = JSON.stringify([v.ut_no, v.style]);
-      if (!groups.has(key)) groups.set(key, { m, ut: v.ut_no, style: v.style, date: null, got: 0, used: 0 });
-      const r = groups.get(key), n = Number(v.qty);
-      if (v.type === 'in' || v.type === 'adjust') r.got += n;
-      else r.used += v.type === 'out' ? n : -n;
-      if (v.type === 'in' && (!r.date || v.moved_at > r.date)) r.date = v.moved_at;
-    }
-    return groups.size ? [...groups.values()] : [{ m, got: 0, used: 0 }];
-  }).filter(r => `${r.m.code} ${r.m.name} ${r.m.color ?? ''} ${r.ut ?? ''} ${r.style ?? ''}`.toLowerCase().includes(q));
+  const rows = stock.filter(m => m.active || $('showHidden').checked)
+    .map(m => ({ m, groups: utStyleGroups(m) }))
+    .filter(({ m, groups }) => `${m.code} ${m.name} ${m.color ?? ''} ${m.size ?? ''} ${groups.map(g => `${g.ut ?? ''} ${g.style ?? ''}`).join(' ')}`.toLowerCase().includes(q))
+    .sort((a, b) => a.m.code.localeCompare(b.m.code) || (a.m.color ?? '').localeCompare(b.m.color ?? '') || order(a.m) - order(b.m));
 
-  $('stockT').innerHTML = table(['Date / Time','Code','UT','Style','Color','ប្រភេទ / Tape','Size / សេរី','ឈ្មោះ','ចូល','ចែកក្រុមដេរ','នៅសល់','ខ្នាត',''],
-    rows.map(r => {
-      const m = r.m, low = Number(m.balance) <= Number(m.min_stock);
-      const cells = [r.date ? new Date(r.date).toLocaleString('en-GB') : '', m.code, r.ut, r.style, m.color, m.category, m.size, m.name, num(r.got), num(r.used)];
+  $('stockT').innerHTML = table(['Code','ឈ្មោះ','ប្រភេទ / Tape','ពណ៌','Size / សេរី','ទទួលចូលចុងក្រោយ','ចូល','ចែកក្រុមដេរ','នៅសល់','ខ្នាត',''],
+    rows.map(({ m, groups }) => {
+      const got = groups.reduce((s, g) => s + g.got, 0);
+      const used = groups.reduce((s, g) => s + g.used, 0);
+      const lastDate = groups.reduce((d, g) => g.date && (!d || g.date > d) ? g.date : d, null);
+      const low = Number(m.balance) <= Number(m.min_stock);
+      const cells = [m.code, m.name, m.category, m.color, m.size, lastDate ? new Date(lastDate).toLocaleString('en-GB') : '-', num(got), num(used)];
       return '<tr>' + cells.map(c => `<td>${esc(c)}</td>`).join('') +
-        `<td class="${low ? 'low' : ''}">${num(r.got - r.used)}${low ? ' (ជិតអស់)' : ''}</td><td>${esc(m.unit)}</td><td>` +
+        `<td class="${low ? 'low' : ''}">${num(got - used)}${low ? ' (ជិតអស់)' : ''}</td><td>${esc(m.unit)}</td><td>` +
+        `<button data-view="${m.id}">មើល</button> ` +
         (role === 'viewer' ? '' : `<button data-edit="${m.id}">កែ</button> <button data-hide="${m.id}">${m.active ? 'លាក់' : 'បង្ហាញវិញ'}</button>`) + '</td></tr>';
     }).join(''));
 };
