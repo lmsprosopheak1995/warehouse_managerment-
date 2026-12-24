@@ -23,7 +23,10 @@ async function start() {
 
 $('login').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
+  const login = Object.fromEntries(new FormData(e.target));
+  login.email = login.email.trim().toLowerCase();
+  if (!login.email.includes('@')) login.email += '@warehouse.local'; // username
+  const { error } = await db.auth.signInWithPassword(login);
   if (error) return say('ចូលមិនបាន៖ ' + error.message, true);
   e.target.reset();
   start();
