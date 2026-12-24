@@ -1,5 +1,13 @@
 // លំហូរ៖ បើកពីឃ្លាំងធំ → ចែកឱ្យក្រុមដេរ
 
+// ក្រុមដេរ (ចង់ប្តូរឈ្មោះ ឬចំនួន កែនៅទីនេះ)
+const GROUPS = Array.from({ length: 15 }, (_, i) => 'ក្រុម ' + (i + 1));
+
+const pick = document.createElement('select');
+pick.name = pick.id = 'line';
+pick.innerHTML = '<option value="">ជ្រើសរើសក្រុមដេរ</option>' + GROUPS.map(g => `<option>${g}</option>`).join('');
+$('line').replaceWith(pick);
+
 // ប្រអប់ដែលត្រូវបំពេញ តាមប្រភេទប្រតិបត្តិការ
 function setFields() {
   const type = $('type').value, form = $('addMove');
@@ -29,7 +37,8 @@ async function allMovements() {
 let sumRows = [];
 function drawSummary() {
   const q = $('sumSearch').value.toLowerCase();
-  const groups = [...new Set(sumRows.flatMap(r => Object.keys(r.groups)))].sort();
+  // 15 ក្រុមតាមលំដាប់ រួចឈ្មោះចាស់ផ្សេងទៀត (បើមាន)
+  const groups = [...new Set([...GROUPS, ...sumRows.flatMap(r => Object.keys(r.groups))])];
   const num = n => Math.round(n * 100) / 100;
   $('sumT').innerHTML = table(['UT','Style','Code','Color','Size','ខ្នាត','បើកពីឃ្លាំងធំ', ...groups.map(esc), 'កែតម្រូវ','នៅសល់'],
     sumRows.filter(r => `${r.ut} ${r.style} ${r.m.code}`.toLowerCase().includes(q)).map(r => {
@@ -60,9 +69,4 @@ document.querySelector('[data-v="summary"]').addEventListener('click', async () 
   } catch (err) { say(err.message, true); }
 });
 
-// បញ្ជីឈ្មោះក្រុមដែលធ្លាប់ប្រើ
-document.querySelector('[data-v="move"]').addEventListener('click', async () => {
-  setFields();
-  const { data } = await db.from('movements').select('line').not('line', 'is', null).order('id', { ascending: false }).limit(1000);
-  $('lines').innerHTML = [...new Set((data ?? []).map(r => r.line))].map(l => `<option value="${esc(l)}">`).join('');
-});
+document.querySelector('[data-v="move"]').addEventListener('click', setFields);
