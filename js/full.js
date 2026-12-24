@@ -2,11 +2,20 @@
 let movs = [];
 
 // ប្រអប់បន្ថែមក្នុងផ្ទាំង "បន្ថែមសម្ភារៈ"
+const SIZES = ['XS','S','M','L','XL','XXL','1X','2X','3X'];
+const qtyInput = name => `<input name="${name}" type="number" min="0" step="0.01">`;
+$('addMat').elements.size.remove();
 $('addMat').querySelector('button').insertAdjacentHTML('beforebegin', `
   <label>Date / Time <input type="datetime-local" name="moved_at" required></label>
   <label>UT <input name="ut_no" required></label>
   <label>Style <input name="style" required></label>
-  <label>ចំនួនចូល <input name="qty" type="number" min="0.01" step="0.01" required></label>`);
+  <fieldset style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px">
+    <legend>ចំនួនចូលតាម Size</legend>
+    ${SIZES.map(z => `<label>${z} ${qtyInput('q_' + z)}</label>`).join('')}
+    <label>Size ផ្សេង <input name="other_size"></label>
+    <label>ចំនួន Size ផ្សេង ${qtyInput('other_qty')}</label>
+    <label>គ្មាន Size ${qtyInput('no_size')}</label>
+  </fieldset>`);
 
 $('importBar').firstElementChild.addEventListener('click', () => {
   const now = new Date();
@@ -18,40 +27,31 @@ $('addMat').onsubmit = async e => {
   e.preventDefault();
   const form = e.target, btn = form.querySelector('button');
   const f = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim() || null]));
-  const { moved_at, ut_no, style, qty, ...material } = f;
-  material.min_stock ??= 0;
-  let m = stock.find(x => x.code.toLowerCase() === material.code.toLowerCase());
-  const existed = !!m;
-  if (m && (m.unit !== material.unit || !m.active))
-    return say(`កូដ ${m.code} មានរួចហើយ (ខ្នាត ${m.unit}${m.active ? '' : ', បានលាក់'})`, true);
-  if (m && !confirm(`កូដ ${m.code} (${m.name}) មានរួចហើយ។ បញ្ចូលចំនួនបន្ថែមលើកូដនេះ?`)) return;
+  const sizes = SIZES.map(z => ({ size: z, qty: Number(f['q_' + z]) }));
+  if (Number(f.other_qty) > 0 && !f.other_size) return say('សូមបំពេញឈ្មោះ Size ផ្សេង', true);
+  sizes.push({ size: f.other_size?.toUpperCase(), qty: Number(f.other_qty) }, { size: null, qty: Number(f.no_size) });
+  const filled = sizes.filter(x => x.qty > 0);
+  if (!filled.length) return say('សូមបញ្ចូលចំនួនយ៉ាងតិចមួយ Size', true);
   btn.disabled = true;
-  try {
-    if (!m) {
-      const { data, error } = await db.from('materials').insert(material).select('id').single();
-      if (error) throw error;
-      m = data;
-    }
-    const { error } = await db.from('movements').insert({
-      material_id: m.id, type: 'in', qty, moved_at: new Date(moved_at).toISOString(),
-      ut_no: ut_no.toUpperCase(), style: style.toUpperCase()
-    });
-    if (error) throw new Error((existed ? '' : 'កូដបានរក្សាទុក តែចំនួនមិនទាន់ចូល។ ') + error.message);
-    form.reset();
-    await loadStock();
-    say('បានរក្សាទុក');
-  } catch (err) {
-    await loadStock();
-    say('រក្សាទុកមិនបាន៖ ' + err.message, true);
-  } finally {
-    btn.disabled = false;
-  }
+  const { code, name, category, color, unit, min_stock } = f;
+  const { error } = await db.rpc('add_stock', {
+    material: { code, name, category, color, unit, min_stock }, sizes: filled,
+    p_date: new Date(f.moved_at).toISOString(), p_ut: f.ut_no.toUpperCase(), p_style: f.style.toUpperCase()
+  });
+  btn.disabled = false;
+  if (error) return say('រក្សាទុកមិនបាន៖ ' + error.message, true);
+  form.reset();
+  await loadStock();
+  say(`បានរក្សាទុក ${filled.length} Size`);
 };
 
 // តារាងស្តុក៖ មួយជួរ ក្នុងមួយ Code + UT + Style
 drawStock = () => {
   const q = $('search').value.toLowerCase(), num = n => Math.round(n * 100) / 100;
-  const rows = stock.filter(m => m.active || $('showHidden').checked).flatMap(m => {
+  const order = m => { const i = SIZES.indexOf(m.size); return i < 0 ? SIZES.length : i; };
+  const sorted = stock.filter(m => m.active || $('showHidden').checked)
+    .sort((a, b) => a.code.localeCompare(b.code) || (a.color ?? '').localeCompare(b.color ?? '') || order(a) - order(b));
+  const rows = sorted.flatMap(m => {
     const groups = new Map();
     for (const v of movs.filter(v => v.material_id === m.id)) {
       const key = JSON.stringify([v.ut_no, v.style]);

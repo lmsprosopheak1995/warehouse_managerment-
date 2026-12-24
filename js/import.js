@@ -1,4 +1,5 @@
 // នាំចូលសម្ភារៈពី Excel
+const keyOf = m => JSON.stringify([m.code, m.color ?? '', m.size ?? ''].map(x => x.toLowerCase()));
 const COLS = { code:'កូដ', name:'ឈ្មោះ', category:'ប្រភេទ', color:'ពណ៌', size:'ទំហំ', unit:'ខ្នាត', min_stock:'ស្តុកអប្បបរមា', qty:'ស្តុកដើម' };
 
 $('template').onclick = () => {
@@ -14,7 +15,7 @@ $('file').onchange = async e => {
   try {
     const book = XLSX.read(await file.arrayBuffer(), file.name.toLowerCase().endsWith('.csv') ? { type:'array', codepage:65001 } : { type:'array' });
     const data = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { defval:'' });
-    const seen = new Set(stock.map(m => m.code.toLowerCase()));
+    const seen = new Set(stock.map(keyOf));
     const items = [], errors = [];
     data.forEach(r => {
       const row = {};
@@ -24,8 +25,8 @@ $('file').onchange = async e => {
       row.qty = Number(row.qty ?? 0);
       if (!row.code || !row.name || !row.category || !row.unit) errors.push(`ជួរ ${line}៖ ខ្វះ កូដ ឈ្មោះ ប្រភេទ ឬខ្នាត`);
       else if (!(row.min_stock >= 0) || !(row.qty >= 0)) errors.push(`ជួរ ${line}៖ ចំនួនមិនត្រឹមត្រូវ`);
-      else if (seen.has(row.code.toLowerCase())) errors.push(`ជួរ ${line}៖ កូដ ${row.code} ស្ទួន`);
-      else { seen.add(row.code.toLowerCase()); items.push(row); }
+      else if (seen.has(keyOf(row))) errors.push(`ជួរ ${line}៖ កូដ ${row.code} ស្ទួន`);
+      else { seen.add(keyOf(row)); items.push(row); }
     });
     if (errors.length) return say(`មិនទាន់នាំចូលទេ មានកំហុស ${errors.length}៖ ` + errors.slice(0, 5).join(' | '), true);
     if (!items.length) return say('រកមិនឃើញទិន្នន័យ សូមប្រើគំរូ Excel', true);
