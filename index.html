@@ -12,7 +12,8 @@
   <h1>ឃ្លាំងសម្ភារៈ</h1>
   <nav id="nav" hidden>
     <button data-v="stock">ស្តុក</button>
-    <button data-v="move">ចូល / ចេញ</button>
+    <button data-v="move">បើក / ចែក</button>
+    <button data-v="summary">សង្ខេប UT</button>
     <button data-v="report">របាយការណ៍</button>
     <button id="logout">ចាកចេញ</button>
   </nav>
@@ -56,8 +57,8 @@
       <label>ប្រភេទសម្ភារៈ / Tape <input id="mCat" readonly></label>
       <label>Size / សេរី <input id="mSize" readonly></label>
       <select name="type" id="type">
-        <option value="in">ទទួលចូល</option><option value="out">បើកចេញ</option>
-        <option value="return">ត្រឡប់ចូល</option><option value="adjust">កែតម្រូវ (+/-)</option>
+        <option value="out">ចែកឱ្យក្រុមដេរ</option><option value="in">បើកពីឃ្លាំងធំ</option>
+        <option value="return">ក្រុមដេរសងវិញ</option><option value="adjust">កែតម្រូវ (+/-)</option>
       </select>
       
       <input name="qty" type="number" step="0.01" placeholder="ចំនួន" required>
@@ -65,11 +66,16 @@
       <input name="invoice_no" placeholder="លេខ Invoice / PO">
       
       
-      <input name="line" placeholder="Line / ផ្នែក">
+      <input name="line" id="line" list="lines" placeholder="ក្រុមដេរ"><datalist id="lines"></datalist>
       <input name="receiver" placeholder="អ្នកទទួល">
       <input name="remark" placeholder="កំណត់សម្គាល់">
       <button class="main">រក្សាទុក</button>
     </form>
+  </section>
+
+  <section id="summary" hidden>
+    <div class="bar"><input id="sumSearch" placeholder="ស្វែងរក UT Style Code"></div>
+    <div class="wrap"><table id="sumT"></table></div>
   </section>
 
   <section id="report" hidden>
@@ -108,5 +114,6 @@
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>
 <script src="js/modal.js"></script>
+<script src="js/flow.js"></script>
 </body>
 </html>
