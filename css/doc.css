@@ -1,0 +1,22 @@
+/* ឯកសារបង្ហាញ / បោះពុម្ព ដូច ERP */
+#docBox{width:min(900px,96vw);max-height:92vh;padding:0;border:0;border-radius:8px;background:var(--card);color:var(--ink)}
+#docSheet{padding:24px}
+.docHead{text-align:center;margin-bottom:16px;border-bottom:3px double var(--blue);padding-bottom:10px}
+.docHead h2{margin:0 0 4px;color:var(--blue)}
+.docSub{font-size:12px;letter-spacing:.05em;opacity:.7}
+.docGrid{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--line);margin-bottom:14px;border-radius:6px;overflow:hidden}
+.docGrid div{display:flex;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.docGrid div:nth-child(2n){border-right:0}
+.docGrid span{flex:0 0 130px;padding:6px 10px;background:color-mix(in srgb,var(--bg) 70%,var(--card));font-weight:600;font-size:13px}
+.docGrid b{flex:1;padding:6px 10px;font-weight:400;word-break:break-word}
+#docT th,#docT td{font-size:13px}
+.docTotal td{font-weight:700;background:color-mix(in srgb,var(--tape) 15%,var(--card))}
+.docSign{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:30px;text-align:center;font-size:13px}
+#docBox .bar{padding:12px 24px;border-top:1px solid var(--line);margin:0}
+
+@media print{
+  body *{visibility:hidden}
+  #docBox,#docBox *{visibility:visible}
+  #docBox{position:fixed;inset:0;width:100%;max-width:100%;height:auto;max-height:none;border:0;box-shadow:none;overflow:visible}
+  #docBox .noPrint{display:none!important}
+}
