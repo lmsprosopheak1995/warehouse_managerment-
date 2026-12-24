@@ -17,8 +17,13 @@ body:not(:has(#nav:not([hidden]))) #title{display:none}
 
 /* កុំព្យូទ័រ៖ Menu ចំហៀង */
 @media(min-width:901px){
-  body:has(#nav:not([hidden])){padding-left:220px}
-  body:has(#nav:not([hidden])) header{position:fixed;inset:0 auto 0 0;width:220px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;background:#17233a;color:#fff;border:0;border-right:6px dashed var(--tape);padding:16px 12px}
+  body:has(#nav:not([hidden])){padding-left:18px}
+  body:has(#nav:not([hidden])) header{
+    position:fixed;inset:0 auto 0 0;width:220px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;
+    background:#17233a;color:#fff;border:0;border-right:6px dashed var(--tape);padding:16px 12px;
+    z-index:20;transform:translateX(-204px);transition:transform .22s ease;cursor:pointer}
+  body:has(#nav:not([hidden])) header:hover,
+  body:has(#nav:not([hidden])) header:focus-within{transform:translateX(0);cursor:default}
   header h1{margin:0 0 16px}
   nav{flex-direction:column;flex:1}
   nav button{background:transparent;color:#fff;border-color:transparent;text-align:left;padding:10px 12px}
