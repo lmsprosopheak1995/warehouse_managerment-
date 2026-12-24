@@ -14,3 +14,5 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
 .low{color:var(--red);font-weight:700}
 #msg{min-height:1.7em;font-weight:600}
 [hidden]{display:none!important}
+dialog{width:min(560px,94vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+dialog label input{display:block;width:100%}
