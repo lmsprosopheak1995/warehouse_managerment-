@@ -10,13 +10,13 @@ $('show').onclick = async () => {
     .lte('moved_at', new Date($('to').value + 'T23:59:59.999').toISOString())
     .order('moved_at');
   if (error) return say(error.message, true);
-  rows = data.map(r => [new Date(r.moved_at).toLocaleString('en-GB'), r.materials.code, r.ut_no, r.style,
+  rows = data.map(r => [new Date(r.moved_at).toLocaleString('en-GB'), r.doc_no ?? '', r.materials.code, r.ut_no, r.style,
     r.materials.color, r.materials.category, r.materials.size, TYPES[r.type], r.materials.name,
     r.qty, r.materials.unit, r.supplier, r.invoice_no, r.line, r.receiver, r.remark]);
   $('repT').innerHTML = table(HEAD, rows.map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join(''));
   say(data.length >= 1000 ? 'បង្ហាញតែ 1000 ជួរដំបូង សូមបង្រួមកាលបរិច្ឆេទ' : '', data.length >= 1000);
 };
-const HEAD = ['Date / Time','Code','UT','Style','Color','ប្រភេទសម្ភារៈ / Tape','Size / សេរី','ចូល/ចេញ','ឈ្មោះ','ចំនួន','ខ្នាត','អ្នកផ្គត់ផ្គង់','Invoice/PO','Line','អ្នកទទួល','កំណត់សម្គាល់'];
+const HEAD = ['Date / Time','លេខឯកសារ','Code','UT','Style','Color','ប្រភេទសម្ភារៈ / Tape','Size / សេរី','ចូល/ចេញ','ឈ្មោះ','ចំនួន','ខ្នាត','អ្នកផ្គត់ផ្គង់','Invoice/PO','Line','អ្នកទទួល','កំណត់សម្គាល់'];
 
 $('csv').onclick = () => {
   if (!rows.length) return say('សូមចុច "បង្ហាញ" ជាមុនសិន', true);

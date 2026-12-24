@@ -43,17 +43,22 @@ moveForm.onsubmit = async e => {
   const f = Object.fromEntries([...new FormData(moveForm)].map(([k, v]) => [k, v.trim() || null]));
   for (const k of ['ut_no', 'style']) f[k] = f[k]?.toUpperCase() ?? null;
   f.moved_at = new Date(f.moved_at).toISOString();
-  const rows = [...sizeBox.querySelectorAll('input')].filter(i => Number(i.value) !== 0)
-    .map(i => ({ ...f, material_id: Number(i.dataset.id), qty: Number(i.value) }));
-  if (!rows.length) return say('សូមបញ្ចូលចំនួនយ៉ាងតិចមួយ Size', true);
+  const picked = [...sizeBox.querySelectorAll('input')].filter(i => Number(i.value) !== 0)
+    .map(i => ({ material_id: Number(i.dataset.id), qty: Number(i.value) }));
+  if (!picked.length) return say('សូមបញ្ចូលចំនួនយ៉ាងតិចមួយ Size', true);
   const btn = moveForm.querySelector('button');
   btn.disabled = true;
+  // លេខឯកសារ ស្វ័យប្រវត្តិ ដូច ERP (ឧ. OUT202612-0007) — តម្រូវឱ្យដំណើរការ sql/supabase_doc_no.sql ជាមុន
+  const { data: docNo, error: docErr } = await db.rpc('next_doc_no', { p_type: f.type });
+  if (docErr) { btn.disabled = false; return say('បង្កើតលេខឯកសារមិនបាន៖ ' + docErr.message, true); }
+  const rows = picked.map(r => ({ ...f, ...r, doc_no: docNo }));
   const { error } = await db.from('movements').insert(rows); // ចូលទាំងអស់ ឬមិនចូលសោះ
   btn.disabled = false;
   if (error) return say('រក្សាទុកមិនបាន៖ ' + error.message, true);
   moveForm.reset();
   await loadStock();
-  say(`បានរក្សាទុក ${rows.length} Size`);
+  say(`បានរក្សាទុកឯកសារលេខ ${docNo} (${rows.length} Size)`);
+  openDoc(docNo);
 };
 
 document.querySelector('[data-v="move"]').addEventListener('click', drawSizes);
