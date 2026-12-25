@@ -73,7 +73,7 @@ drawStock = () => {
 
   $('stockT').innerHTML = table(['No.','Code','UT','Style','ពណ៌','ប្រភេទ','Size / សេរី','បើកទៅក្រុមដេរ','នៅសល់','ស្ថានភាព','ទទួលចូលចុងក្រោយ',''],
     rows.map((r, i) => {
-      const m = r.m, left = num(r.got - r.used), low = Number(m.balance) <= Number(m.min_stock);
+      const m = r.m, left = num(r.got - r.used), low = left <= Number(m.min_stock);
       const cells = [i + 1, m.code, r.ut ?? '-', r.style ?? '-', m.color, m.category, m.size, `${num(r.used)} ${m.unit}`, `${left} ${m.unit}`];
       return '<tr>' + cells.map(c => `<td>${esc(c)}</td>`).join('') +
         `<td class="${low ? 'low' : ''}">${low ? 'ជិតអស់' : 'ធម្មតា'}</td>` +
