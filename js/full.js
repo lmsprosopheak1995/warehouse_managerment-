@@ -6,9 +6,12 @@ const SIZES = ['XS','S','M','L','XL','XXL','1X','2X','3X'];
 const qtyInput = name => `<input name="${name}" type="number" min="0" step="0.01">`;
 $('addMat').elements.size.remove();
 $('addMat').querySelector('button').insertAdjacentHTML('beforebegin', `
-  <label>Date / Time <input type="datetime-local" name="moved_at" required></label>
-  <label>UT <input name="ut_no" required></label>
-  <label>Style <input name="style" required></label>
+  <fieldset style="grid-column:1/-1">
+    <legend>ព័ត៌មានទទួលចូលដំបូង</legend>
+    <label>Date / Time <input type="datetime-local" name="moved_at" required></label>
+    <label>UT <input name="ut_no" required></label>
+    <label>Style <input name="style" required></label>
+  </fieldset>
   <fieldset style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px">
     <legend>ចំនួនចូលតាម Size</legend>
     ${SIZES.map(z => `<label>${z} ${qtyInput('q_' + z)}</label>`).join('')}
