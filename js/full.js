@@ -83,7 +83,9 @@ drawStock = () => {
     [...byKey.values()].map((g, i) => {
       const lastDate = g.items.reduce((d, r) => r.date && (!d || r.date > d) ? r.date : d, null);
       const line = render => g.items.map(r => `<div class="ln">${render(r)}</div>`).join('');
-      return '<tr>' + [i + 1, g.code, g.ut ?? '-', g.style ?? '-', g.color, g.category].map(c => `<td>${esc(c)}</td>`).join('') +
+      return '<tr>' + [i + 1, g.code].map(c => `<td>${esc(c)}</td>`).join('') +
+        `<td>${g.ut ? `<button class="link" data-utfilter="${esc(g.ut)}">${esc(g.ut)}</button>` : '-'}</td>` +
+        [g.style ?? '-', g.color, g.category].map(c => `<td>${esc(c)}</td>`).join('') +
         `<td>${line(r => esc(r.m.size ?? '-'))}</td>` +
         `<td>${line(r => `${esc(num(r.used))} ${esc(r.m.unit)}`)}</td>` +
         `<td>${line(r => {
@@ -103,6 +105,9 @@ drawStock = () => {
     }).join(''));
 };
 $('search').oninput = $('showHidden').onchange = $('utFilter').onchange = drawStock;
+document.addEventListener('click', e => {
+  if (e.target.dataset.utfilter) { $('utFilter').value = e.target.dataset.utfilter; drawStock(); }
+});
 
 function fillUtFilter() {
   const keep = $('utFilter').value;
