@@ -59,63 +59,32 @@ function utStyleGroups(m) {
   return [...groups.values()];
 }
 
-// តារាងស្តុក៖ មួយជួរ ក្នុងមួយ Code + UT + Style + ពណ៌ — Size ច្រើនបង្រួមក្នុងជួរតែមួយ (មួយបន្ទាត់ក្នុងមួយក្រឡា)
+// តារាងស្តុក៖ សាមញ្ញ — មួយជួរ ក្នុងមួយ Code + UT + Style + Size (គ្មានបញ្ចូលគ្នា/merge ទៀតទេ)
 drawStock = () => {
   const q = $('search').value.toLowerCase(), num = n => Math.round(n * 100) / 100;
   const order = m => { const i = SIZES.indexOf(m.size); return i < 0 ? SIZES.length : i; };
   const sorted = stock.filter(m => m.active || $('showHidden').checked)
     .sort((a, b) => a.code.localeCompare(b.code) || (a.color ?? '').localeCompare(b.color ?? '') || order(a) - order(b));
   const ut = $('utFilter').value;
-  const flat = sorted.flatMap(m => {
+  const rows = sorted.flatMap(m => {
     const groups = utStyleGroups(m);
     return (groups.length ? groups : [{ ut: null, style: null, date: null, got: 0, used: 0 }]).map(g => ({ m, ...g }));
   }).filter(r => (!ut || r.ut === ut) && `${r.m.code} ${r.m.color ?? ''} ${r.ut ?? ''} ${r.style ?? ''}`.toLowerCase().includes(q));
 
-  // ក្រុមខាងក្រៅ៖ Code + UT + Style (សម្រាប់បញ្ចូលគ្នា/rowspan) — ក្រុមខាងក្នុង៖ ពណ៌ (Size ផ្សេងៗ ក្លាយជាបន្ទាត់ក្នុងក្រឡាតែមួយ)
-  const tops = new Map();
-  for (const r of flat) {
-    const topKey = JSON.stringify([r.m.code, r.ut, r.style]);
-    if (!tops.has(topKey)) tops.set(topKey, { code: r.m.code, ut: r.ut, style: r.style, colors: new Map() });
-    const top = tops.get(topKey), colorKey = r.m.color ?? '';
-    if (!top.colors.has(colorKey)) top.colors.set(colorKey, { color: r.m.color, category: r.m.category, items: [] });
-    top.colors.get(colorKey).items.push(r);
-  }
-
-  const body = [];
-  let no = 0;
-  for (const top of tops.values()) {
-    no++;
-    const groups = [...top.colors.values()], n = groups.length;
-    groups.forEach((g, idx) => {
-      const lastDate = g.items.reduce((d, r) => r.date && (!d || r.date > d) ? r.date : d, null);
-      const line = render => g.items.map(r => `<div class="ln">${render(r)}</div>`).join('');
-      let tr = idx === 0 ? '<tr class="topgroup">' : '<tr>';
-      if (idx === 0) {
-        tr += `<td rowspan="${n}">${esc(no)}</td><td rowspan="${n}">${esc(top.code)}</td>` +
-          `<td rowspan="${n}">${top.ut ? `<button class="link" data-utfilter="${esc(top.ut)}">${esc(top.ut)}</button>` : '-'}</td>` +
-          `<td rowspan="${n}">${esc(top.style ?? '-')}</td>`;
-      }
-      tr += `<td>${esc(g.color)}</td><td>${esc(g.category)}</td>` +
-        `<td>${line(r => esc(r.m.size ?? '-'))}</td>` +
-        `<td>${line(r => `${esc(num(r.used))} ${esc(r.m.unit)}`)}</td>` +
-        `<td>${line(r => {
-          const left = num(r.got - r.used), low = left <= Number(r.m.min_stock);
-          return `<span${low ? ' class="low"' : ''}>${esc(left)} ${esc(r.m.unit)}</span>`;
-        })}</td>` +
-        `<td>${line(r => {
-          const low = num(r.got - r.used) <= Number(r.m.min_stock);
-          return `<span${low ? ' class="low"' : ''}>${low ? 'ជិតអស់' : 'ធម្មតា'}</span>`;
-        })}</td>` +
-        `<td>${lastDate ? new Date(lastDate).toLocaleString('en-GB') : '-'}</td>` +
-        `<td>${line(r => {
-          const m = r.m;
-          return `<button data-view="${m.id}" data-ut="${esc(r.ut ?? '')}" data-style="${esc(r.style ?? '')}">មើល</button>` +
-            (role === 'viewer' ? '' : ` <button data-edit="${m.id}">កែ</button> <button data-hide="${m.id}">${m.active ? 'លាក់' : 'បង្ហាញវិញ'}</button>`);
-        })}</td></tr>`;
-      body.push(tr);
-    });
-  }
-  $('stockT').innerHTML = table(['No.','Code','UT','Style','ពណ៌','ប្រភេទ','Size / សេរី','បើកទៅក្រុមដេរ','នៅសល់','ស្ថានភាព','ទទួលចូលចុងក្រោយ',''], body.join(''));
+  $('stockT').innerHTML = table(['No.','Code','UT','Style','ពណ៌','ប្រភេទ','Size / សេរី','បើកទៅក្រុមដេរ','នៅសល់','ស្ថានភាព','ទទួលចូលចុងក្រោយ',''],
+    rows.map((r, i) => {
+      const m = r.m, left = num(r.got - r.used), low = left <= Number(m.min_stock);
+      return '<tr>' +
+        `<td>${esc(i + 1)}</td><td>${esc(m.code)}</td>` +
+        `<td>${r.ut ? `<button class="link" data-utfilter="${esc(r.ut)}">${esc(r.ut)}</button>` : '-'}</td>` +
+        [r.style ?? '-', m.color, m.category, m.size].map(c => `<td>${esc(c)}</td>`).join('') +
+        `<td>${esc(num(r.used))} ${esc(m.unit)}</td>` +
+        `<td><span${low ? ' class="low"' : ''}>${esc(left)} ${esc(m.unit)}</span></td>` +
+        `<td><span${low ? ' class="low"' : ''}>${low ? 'ជិតអស់' : 'ធម្មតា'}</span></td>` +
+        `<td>${r.date ? new Date(r.date).toLocaleString('en-GB') : '-'}</td>` +
+        `<td><button data-view="${m.id}" data-ut="${esc(r.ut ?? '')}" data-style="${esc(r.style ?? '')}">មើល</button> ` +
+        (role === 'viewer' ? '' : `<button data-edit="${m.id}">កែ</button> <button data-hide="${m.id}">${m.active ? 'លាក់' : 'បង្ហាញវិញ'}</button>`) + '</td></tr>';
+    }).join(''));
 };
 $('search').oninput = $('showHidden').onchange = $('utFilter').onchange = drawStock;
 document.addEventListener('click', e => {
