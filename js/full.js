@@ -71,21 +71,31 @@ drawStock = () => {
     return (groups.length ? groups : [{ ut: null, style: null, date: null, got: 0, used: 0 }]).map(g => ({ m, ...g }));
   }).filter(r => (!ut || r.ut === ut) && `${r.m.code} ${r.m.color ?? ''} ${r.ut ?? ''} ${r.style ?? ''}`.toLowerCase().includes(q));
 
-  // ដាក់ជាក្រុមតាម Code + UT + Style + ពណ៌ (Size ផ្សេងៗ ក្លាយជាបន្ទាត់ក្នុងក្រឡាតែមួយ)
-  const byKey = new Map();
+  // ក្រុមខាងក្រៅ៖ Code + UT + Style (សម្រាប់បញ្ចូលគ្នា/rowspan) — ក្រុមខាងក្នុង៖ ពណ៌ (Size ផ្សេងៗ ក្លាយជាបន្ទាត់ក្នុងក្រឡាតែមួយ)
+  const tops = new Map();
   for (const r of flat) {
-    const key = JSON.stringify([r.m.code, r.ut, r.style, r.m.color]);
-    if (!byKey.has(key)) byKey.set(key, { code: r.m.code, ut: r.ut, style: r.style, color: r.m.color, category: r.m.category, items: [] });
-    byKey.get(key).items.push(r);
+    const topKey = JSON.stringify([r.m.code, r.ut, r.style]);
+    if (!tops.has(topKey)) tops.set(topKey, { code: r.m.code, ut: r.ut, style: r.style, colors: new Map() });
+    const top = tops.get(topKey), colorKey = r.m.color ?? '';
+    if (!top.colors.has(colorKey)) top.colors.set(colorKey, { color: r.m.color, category: r.m.category, items: [] });
+    top.colors.get(colorKey).items.push(r);
   }
 
-  $('stockT').innerHTML = table(['No.','Code','UT','Style','ពណ៌','ប្រភេទ','Size / សេរី','បើកទៅក្រុមដេរ','នៅសល់','ស្ថានភាព','ទទួលចូលចុងក្រោយ',''],
-    [...byKey.values()].map((g, i) => {
+  const body = [];
+  let no = 0;
+  for (const top of tops.values()) {
+    no++;
+    const groups = [...top.colors.values()], n = groups.length;
+    groups.forEach((g, idx) => {
       const lastDate = g.items.reduce((d, r) => r.date && (!d || r.date > d) ? r.date : d, null);
       const line = render => g.items.map(r => `<div class="ln">${render(r)}</div>`).join('');
-      return '<tr>' + [i + 1, g.code].map(c => `<td>${esc(c)}</td>`).join('') +
-        `<td>${g.ut ? `<button class="link" data-utfilter="${esc(g.ut)}">${esc(g.ut)}</button>` : '-'}</td>` +
-        [g.style ?? '-', g.color, g.category].map(c => `<td>${esc(c)}</td>`).join('') +
+      let tr = idx === 0 ? '<tr class="topgroup">' : '<tr>';
+      if (idx === 0) {
+        tr += `<td rowspan="${n}">${esc(no)}</td><td rowspan="${n}">${esc(top.code)}</td>` +
+          `<td rowspan="${n}">${top.ut ? `<button class="link" data-utfilter="${esc(top.ut)}">${esc(top.ut)}</button>` : '-'}</td>` +
+          `<td rowspan="${n}">${esc(top.style ?? '-')}</td>`;
+      }
+      tr += `<td>${esc(g.color)}</td><td>${esc(g.category)}</td>` +
         `<td>${line(r => esc(r.m.size ?? '-'))}</td>` +
         `<td>${line(r => `${esc(num(r.used))} ${esc(r.m.unit)}`)}</td>` +
         `<td>${line(r => {
@@ -102,7 +112,10 @@ drawStock = () => {
           return `<button data-view="${m.id}" data-ut="${esc(r.ut ?? '')}" data-style="${esc(r.style ?? '')}">មើល</button>` +
             (role === 'viewer' ? '' : ` <button data-edit="${m.id}">កែ</button> <button data-hide="${m.id}">${m.active ? 'លាក់' : 'បង្ហាញវិញ'}</button>`);
         })}</td></tr>`;
-    }).join(''));
+      body.push(tr);
+    });
+  }
+  $('stockT').innerHTML = table(['No.','Code','UT','Style','ពណ៌','ប្រភេទ','Size / សេរី','បើកទៅក្រុមដេរ','នៅសល់','ស្ថានភាព','ទទួលចូលចុងក្រោយ',''], body.join(''));
 };
 $('search').oninput = $('showHidden').onchange = $('utFilter').onchange = drawStock;
 document.addEventListener('click', e => {
