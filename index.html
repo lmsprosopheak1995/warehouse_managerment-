@@ -31,13 +31,16 @@
 
   <section id="stock" hidden>
     <form id="addMat">
-      <input name="code" placeholder="កូដ" required>
-      <input name="name" placeholder="ឈ្មោះសម្ភារៈ" required>
-      <select name="category"><option>ក្រណាត់</option><option>អំបោះ</option><option>ឡេវ</option><option>ខ្សែរ៉ូត</option><option>ស្លាក</option><option>Tape</option><option>ថង់ / ប្រអប់</option><option>ផ្សេងៗ</option></select>
-      <input name="color" placeholder="ពណ៌">
-      <input name="size" placeholder="Size / សេរី">
-      <select name="unit"><option>yard</option><option>m</option><option>pcs</option><option>roll</option><option>cone</option><option>kg</option></select>
-      <input name="min_stock" type="number" min="0" step="0.01" placeholder="ស្តុកអប្បបរមា">
+      <fieldset>
+        <legend>ព័ត៌មានមូលដ្ឋានសម្ភារៈ</legend>
+        <input name="code" placeholder="កូដ" required>
+        <input name="name" placeholder="ឈ្មោះសម្ភារៈ" required>
+        <select name="category"><option>ក្រណាត់</option><option>អំបោះ</option><option>ឡេវ</option><option>ខ្សែរ៉ូត</option><option>ស្លាក</option><option>Tape</option><option>ថង់ / ប្រអប់</option><option>ផ្សេងៗ</option></select>
+        <input name="color" placeholder="ពណ៌">
+        <input name="size" placeholder="Size / សេរី">
+        <select name="unit"><option>yard</option><option>m</option><option>pcs</option><option>roll</option><option>cone</option><option>kg</option></select>
+        <input name="min_stock" type="number" min="0" step="0.01" placeholder="ស្តុកអប្បបរមា">
+      </fieldset>
       <button class="main">បន្ថែមសម្ភារៈ</button>
     </form>
     <div class="bar" id="toolbar"></div>
