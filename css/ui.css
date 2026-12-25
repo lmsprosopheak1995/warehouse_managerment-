@@ -11,7 +11,7 @@ tr:hover td{background:color-mix(in srgb,var(--tape) 18%,var(--card))}
 td button{padding:2px 10px;min-height:0}
 button.link{background:none;border:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:0;font:inherit;min-height:0}
 td.low{background:color-mix(in srgb,var(--red) 12%,var(--card))!important}
-dialog>h3,dialog>form{max-width:820px;margin-inline:auto}
+dialog>h3,dialog>form{max-width:1400px;margin-inline:auto}
 /* Login */
 #login:not([hidden]){display:flex;flex-direction:column;max-width:360px;margin:10vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--tape);border-radius:10px}
 body:not(:has(#nav:not([hidden]))) #title{display:none}
