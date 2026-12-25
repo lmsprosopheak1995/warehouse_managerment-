@@ -24,7 +24,7 @@ addBtn.type = 'button';
 addBtn.className = 'main';
 addBtn.textContent = '+ បន្ថែមសម្ភារៈ';
 addBtn.onclick = openMat;
-$('importBar').prepend(addBtn);
+$('toolbar').prepend(addBtn);
 
 // ប៊ូតុង "ចូល / ចេញ" បើក pop up លើទំព័រស្តុក
 document.querySelector('[data-v="move"]').onclick = async () => {

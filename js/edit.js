@@ -1,7 +1,6 @@
 // កែ និងលាក់សម្ភារៈ
 let editId = null;
 
-$('showHidden').onchange = drawStock;
 $('cancel').onclick = () => $('editBox').close();
 
 $('stockT').onclick = async e => {

@@ -17,11 +17,11 @@ $('addMat').querySelector('button').insertAdjacentHTML('beforebegin', `
     <label>គ្មាន Size ${qtyInput('no_size')}</label>
   </fieldset>`);
 
-$('importBar').firstElementChild.addEventListener('click', () => {
+{
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   $('addMat').elements.moved_at.value = now.toISOString().slice(0, 16);
-});
+}
 
 $('addMat').onsubmit = async e => {
   e.preventDefault();
@@ -63,7 +63,7 @@ function utStyleGroups(m) {
 drawStock = () => {
   const q = $('search').value.toLowerCase(), num = n => Math.round(n * 100) / 100;
   const order = m => { const i = SIZES.indexOf(m.size); return i < 0 ? SIZES.length : i; };
-  const sorted = stock.filter(m => m.active || $('showHidden').checked)
+  const sorted = stock.filter(m => m.active)
     .sort((a, b) => a.code.localeCompare(b.code) || (a.color ?? '').localeCompare(b.color ?? '') || order(a) - order(b));
   const ut = $('utFilter').value;
   const rows = sorted.flatMap(m => {
@@ -86,7 +86,7 @@ drawStock = () => {
         (role === 'viewer' ? '' : `<button data-edit="${m.id}">កែ</button> <button data-hide="${m.id}">${m.active ? 'លាក់' : 'បង្ហាញវិញ'}</button>`) + '</td></tr>';
     }).join(''));
 };
-$('search').oninput = $('showHidden').onchange = $('utFilter').onchange = drawStock;
+$('search').oninput = $('utFilter').onchange = drawStock;
 document.addEventListener('click', e => {
   if (e.target.dataset.utfilter) { $('utFilter').value = e.target.dataset.utfilter; drawStock(); }
 });
