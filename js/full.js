@@ -65,10 +65,11 @@ drawStock = () => {
   const order = m => { const i = SIZES.indexOf(m.size); return i < 0 ? SIZES.length : i; };
   const sorted = stock.filter(m => m.active || $('showHidden').checked)
     .sort((a, b) => a.code.localeCompare(b.code) || (a.color ?? '').localeCompare(b.color ?? '') || order(a) - order(b));
+  const ut = $('utFilter').value;
   const rows = sorted.flatMap(m => {
     const groups = utStyleGroups(m);
     return (groups.length ? groups : [{ ut: null, style: null, date: null, got: 0, used: 0 }]).map(g => ({ m, ...g }));
-  }).filter(r => `${r.m.code} ${r.m.color ?? ''} ${r.ut ?? ''} ${r.style ?? ''}`.toLowerCase().includes(q));
+  }).filter(r => (!ut || r.ut === ut) && `${r.m.code} ${r.m.color ?? ''} ${r.ut ?? ''} ${r.style ?? ''}`.toLowerCase().includes(q));
 
   $('stockT').innerHTML = table(['No.','Code','UT','Style','ពណ៌','ប្រភេទ','Size / សេរី','បើកទៅក្រុមដេរ','នៅសល់','ស្ថានភាព','ទទួលចូលចុងក្រោយ',''],
     rows.map((r, i) => {
@@ -81,7 +82,13 @@ drawStock = () => {
         (role === 'viewer' ? '' : `<button data-edit="${m.id}">កែ</button> <button data-hide="${m.id}">${m.active ? 'លាក់' : 'បង្ហាញវិញ'}</button>`) + '</td></tr>';
     }).join(''));
 };
-$('search').oninput = $('showHidden').onchange = drawStock;
+$('search').oninput = $('showHidden').onchange = $('utFilter').onchange = drawStock;
+
+function fillUtFilter() {
+  const keep = $('utFilter').value;
+  const uts = [...new Set(movs.map(v => v.ut_no).filter(Boolean))].sort();
+  $('utFilter').innerHTML = '<option value="">គ្រប់ UT</option>' + uts.map(u => `<option${u === keep ? ' selected' : ''}>${esc(u)}</option>`).join('');
+}
 
 const loadMaterials = loadStock;
 loadStock = async () => {
@@ -94,6 +101,7 @@ loadStock = async () => {
     if (data.length < 1000) break;
   }
   movs = all;
+  fillUtFilter();
   await loadMaterials();
 };
 if (!$('stock').hidden) loadStock();
